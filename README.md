@@ -1,6 +1,6 @@
 # 🚀 Docker Multi-Container Application
 
-Flask + Redis using Docker Compose
+**Flask + Redis using Docker Compose**
 
 ---
 
@@ -8,7 +8,7 @@ Flask + Redis using Docker Compose
 
 This project demonstrates how to build and run a multi-container application using **Docker** and **Docker Compose**.
 
-The application consists of a Flask web server and a Redis database running in separate containers. Docker Compose orchestrates both containers by creating a private network, allowing the Flask application to communicate with Redis seamlessly.
+The application consists of a **Flask** web server and a **Redis** database running in separate containers. Docker Compose orchestrates both containers by creating a private network, allowing the Flask application to communicate with Redis seamlessly.
 
 The project follows containerization best practices by separating application logic from data services while simplifying deployment using Docker Compose.
 
@@ -16,7 +16,9 @@ The project follows containerization best practices by separating application lo
 
 # 🏗️ Architecture
 
-![Architecture](architecture/docker_multicontainer_architecture.png)
+<p align="center">
+    <img src="architecture/docker_multicontainer_architecture.png" width="900">
+</p>
 
 ---
 
@@ -42,13 +44,21 @@ docker-multicontainer-app/
 │   ├── Dockerfile
 │   └── requirements.txt
 │
-├── docker-compose.yml
-├── README.md
-│
 ├── architecture/
 │   └── docker_multicontainer_architecture.png
 │
-└── screenshots/
+├── screenshots/
+│   ├── 01-project-structure.png
+│   ├── 02-docker-compose.png
+│   ├── 03-dockerfile.png
+│   ├── 04-running-application.png
+│   ├── 05-running-containers.png
+│   ├── 06-docker-images.png
+│   ├── 07-docker-compose-logs.png
+│   └── 08-visitor-counter.png
+│
+├── docker-compose.yml
+└── README.md
 ```
 
 ---
@@ -103,51 +113,67 @@ docker compose down
 
 # 📸 Project Screenshots
 
-## Project Structure
+## 📁 Project Structure
 
-Project Structure
-
----
-
-## Docker Compose File
-
-Docker Compose Configuration
+<p align="center">
+    <img src="screenshots/01-project-structure.png" width="900">
+</p>
 
 ---
 
-## Dockerfile
+## 🐳 Docker Compose Configuration
 
-Dockerfile
-
----
-
-## Running Application
-
-Application Running
+<p align="center">
+    <img src="screenshots/02-docker-compose.png" width="900">
+</p>
 
 ---
 
-## Running Containers
+## 📄 Dockerfile
 
-Docker Containers
-
----
-
-## Docker Images
-
-Docker Images
+<p align="center">
+    <img src="screenshots/03-dockerfile.png" width="900">
+</p>
 
 ---
 
-## Docker Compose Logs
+## 🚀 Running Application
 
-Container Logs
+<p align="center">
+    <img src="screenshots/04-running-application.png" width="900">
+</p>
 
 ---
 
-## Visitor Counter
+## 📦 Running Containers
 
-Visitor Counter
+<p align="center">
+    <img src="screenshots/05-running-containers.png" width="900">
+</p>
+
+---
+
+## 🐳 Docker Images
+
+<p align="center">
+    <img src="screenshots/06-docker-images.png" width="900">
+</p>
+
+---
+
+## 📜 Docker Compose Logs
+
+<p align="center">
+    <img src="screenshots/07-docker-compose-logs.png" width="900">
+</p>
+
+---
+
+## 👥 Visitor Counter
+
+<p align="center">
+    <img src="screenshots/08-visitor-counter.png" width="900">
+</p>
 
 ---
 
@@ -207,7 +233,7 @@ Visitor Counter
 - Containerized a Python Flask web application using Docker.
 - Implemented service-to-service communication through Docker Compose networking.
 - Integrated Redis to maintain a persistent visitor counter.
-- Demonstrated container orchestration, networking, and application deployment using Docker Compose.
+- Demonstrated container orchestration, networking, and deployment using Docker Compose.
 
 ---
 
