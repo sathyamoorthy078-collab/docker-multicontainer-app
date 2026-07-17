@@ -47,14 +47,14 @@ docker-multicontainer-app/
 ├── architecture/
 │   └── docker_multicontainer_architecture.png
 │
-├── screenshots/
+├── ├── screenshots/
 │   ├── 01-project-structure.png
 │   ├── 02-docker-compose.png
 │   ├── 03-dockerfile.png
-│   ├── 04-running-application.png
-│   ├── 05-running-containers.png
+│   ├── 04-webpage.png
+│   ├── 05-docker-ps.png
 │   ├── 06-docker-images.png
-│   ├── 07-docker-compose-logs.png
+│   ├── 07-compose-logs.png
 │   └── 08-visitor-counter.png
 │
 ├── docker-compose.yml
@@ -140,7 +140,7 @@ docker compose down
 ## 🚀 Running Application
 
 <p align="center">
-    <img src="screenshots/04-running-application.png" width="900">
+    <img src="screenshots/04-webpage.png" width="900">
 </p>
 
 ---
@@ -148,7 +148,7 @@ docker compose down
 ## 📦 Running Containers
 
 <p align="center">
-    <img src="screenshots/05-running-containers.png" width="900">
+    <img src="screenshots/05-docker-ps.png" width="900">
 </p>
 
 ---
@@ -164,7 +164,7 @@ docker compose down
 ## 📜 Docker Compose Logs
 
 <p align="center">
-    <img src="screenshots/07-docker-compose-logs.png" width="900">
+    <img src="screenshots/07-compose-logs.png" width="900">
 </p>
 
 ---
