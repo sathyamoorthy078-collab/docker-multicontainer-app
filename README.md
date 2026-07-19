@@ -1,40 +1,51 @@
-# 🚀 Docker Multi-Container Application
+# Docker Multi-Container Application with Flask and Redis
 
-**Flask + Redis using Docker Compose**
+> **TL;DR:** A multi-container application that runs Flask and Redis as separate services using Docker Compose. Flask communicates with Redis through Docker Compose service discovery to maintain a visitor counter. The project focuses on containerization, multi-container orchestration, service-to-service networking, port mapping, and container lifecycle management.
 
----
+## Overview
 
-# 📌 Project Overview
+This project demonstrates how to containerize and run a multi-service application using Docker and Docker Compose.
 
-This project demonstrates how to build and run a multi-container application using **Docker** and **Docker Compose**.
+The application consists of two services:
 
-The application consists of a **Flask** web server and a **Redis** database running in separate containers. Docker Compose orchestrates both containers by creating a private network, allowing the Flask application to communicate with Redis seamlessly.
+- **Flask** — serves the web application and displays a visitor counter.
+- **Redis** — stores the visitor count used by the Flask application.
 
-The project follows containerization best practices by separating application logic from data services while simplifying deployment using Docker Compose.
+Each service runs in a separate container. Docker Compose defines and manages the application stack, creates the required network, and allows the Flask container to communicate with Redis using the Redis service name rather than a manually assigned container IP address.
 
----
+The project was built to gain hands-on experience with Docker images, containers, Dockerfiles, Docker Compose, container networking, service discovery, port mapping, logs, and multi-container application design.
 
-# 🏗️ Architecture
+This application was later used as the foundation for a separate Kubernetes project, where the same Flask and Redis services were deployed as Kubernetes workloads to explore orchestration concepts such as Deployments, Services, ConfigMaps, Secrets, persistent storage, health probes, scaling, rolling updates, Ingress, and Helm.
 
-<p align="center">
-    <img src="architecture/docker_multicontainer_architecture.png" width="900">
-</p>
+## Architecture
 
----
+![Docker Multi-Container Architecture](architecture/docker_multicontainer_architecture.png)
 
-# 🐳 Technologies Used
+The application flow is:
 
-- Docker
-- Docker Compose
-- Python
-- Flask
-- Redis
-- Git
-- GitHub
+1. A user accesses the Flask application through the host port mapped to the Flask container.
+2. The request is handled by the Flask application.
+3. Flask connects to Redis using the Docker Compose service name.
+4. Redis stores and increments the visitor count.
+5. Flask retrieves the updated count and displays it to the user.
 
----
+The two services communicate through the Docker network created for the Compose application.
 
-# 📂 Project Structure
+## Technology Stack
+
+| Technology | Role in the Project |
+|---|---|
+| Docker | Builds and runs application containers |
+| Docker Compose | Defines and manages the multi-container application |
+| Python | Application programming language |
+| Flask | Web application framework |
+| Redis | Stores the application visitor count |
+| Dockerfile | Defines the Flask application image |
+| Compose Networking | Enables communication between application services |
+| Git | Version control |
+| GitHub | Source code repository |
+
+## Project Structure
 
 ```text
 docker-multicontainer-app/
@@ -47,7 +58,7 @@ docker-multicontainer-app/
 ├── architecture/
 │   └── docker_multicontainer_architecture.png
 │
-├── ├── screenshots/
+├── screenshots/
 │   ├── 01-project-structure.png
 │   ├── 02-docker-compose.png
 │   ├── 03-dockerfile.png
@@ -61,186 +72,354 @@ docker-multicontainer-app/
 └── README.md
 ```
 
----
+The main application files are:
 
-# ⚙️ Features
+- `app/app.py` — contains the Flask application and Redis connection logic.
+- `app/Dockerfile` — defines how the Flask application image is built.
+- `app/requirements.txt` — defines the Python dependencies required by the application.
+- `docker-compose.yml` — defines the Flask and Redis services and their container configuration.
+- `architecture/docker_multicontainer_architecture.png` — illustrates the application architecture.
 
-- Multi-container application
-- Flask web application
-- Redis integration
-- Visitor counter using Redis
-- Docker containerization
-- Docker Compose orchestration
-- Automatic Docker network creation
-- Service-to-service communication
-- Clean and reusable project structure
+## Application Design
 
----
+The application separates the web application and data service into independent containers.
 
-# 📖 Docker Workflow
+```text
+User
+  |
+  | HTTP
+  v
+Flask Container
+  |
+  | Redis connection
+  v
+Redis Container
+```
 
-### Build and Start Containers
+The Flask container handles incoming web requests, while the Redis container maintains the visitor count.
+
+This separation allows each service to run in its own container rather than combining the application and data store into a single container.
+
+## Technical Decisions and Considerations
+
+### Why Use Multiple Containers?
+
+Flask and Redis serve different responsibilities and are therefore run as separate containers.
+
+The Flask container contains the application runtime and application code, while Redis runs from its own container image as a separate service.
+
+This separation makes the application components independently manageable and reflects the service-based design that Docker Compose is intended to support.
+
+### Why Docker Compose?
+
+Running the application manually would require starting and configuring each container individually.
+
+Docker Compose allows the application stack to be defined declaratively in a single configuration file:
+
+```text
+docker-compose.yml
+```
+
+The Flask and Redis services can then be built and started together using:
 
 ```bash
 docker compose up --build
 ```
 
-### Run Containers in Background
+This makes the multi-container environment easier to reproduce than managing each container separately through individual `docker run` commands.
+
+### Service Discovery
+
+The Flask application connects to Redis using the Redis Compose service name rather than a hardcoded container IP address.
+
+The connection uses:
+
+```text
+redis:6379
+```
+
+Docker Compose provides DNS-based service discovery within the application network, allowing Flask to resolve the Redis service by name.
+
+This avoids depending on container IP addresses, which can change when containers are recreated.
+
+### Container Networking
+
+Docker Compose creates a network for the application services.
+
+Both Flask and Redis are attached to this network, allowing them to communicate internally.
+
+The Redis service does not need to be accessed directly by the user. The application communicates with Redis through the internal Compose network.
+
+### Port Mapping
+
+The Flask application port is mapped from the container to the host so that the web application can be accessed from the local machine.
+
+The traffic flow is:
+
+```text
+Browser
+   |
+   | Host Port 5000
+   v
+Flask Container
+   |
+   | Internal Compose Network
+   v
+Redis Container
+```
+
+Only the Flask application needs to be exposed to the host for normal application access.
+
+### Redis Data Lifecycle
+
+Redis stores the visitor count used by the Flask application.
+
+The current implementation does not use a Docker volume for Redis persistence. This means the visitor data is tied to the lifecycle of the Redis container and can be lost when the container is removed.
+
+For this learning project, Redis is used primarily to demonstrate communication between separate application and data-service containers rather than production-grade persistent data storage.
+
+## Docker Workflow
+
+### Build and Start the Application
+
+Build the required image and start the Compose services:
+
+```bash
+docker compose up --build
+```
+
+### Run in Detached Mode
+
+Start the application in the background:
 
 ```bash
 docker compose up -d --build
 ```
 
-### List Running Containers
+### Verify Running Containers
 
 ```bash
 docker ps
 ```
 
-### View Container Logs
+This can be used to confirm that the Flask and Redis containers are running.
+
+### View Application Logs
 
 ```bash
 docker compose logs
 ```
 
-### Stop Containers
+To follow logs in real time:
+
+```bash
+docker compose logs -f
+```
+
+Logs can be used to inspect application startup and communication between the services.
+
+### Stop and Remove the Compose Containers
 
 ```bash
 docker compose down
 ```
 
----
+This stops and removes the containers and network created by Docker Compose.
 
-# 📸 Project Screenshots
+Because the current Redis service does not use a persistent Docker volume, removing the Redis container also removes the visitor-count data stored inside that container.
 
-## 📁 Project Structure
+## Verification
 
-<p align="center">
-    <img src="screenshots/01-project-structure.png" width="900">
-</p>
+The application was verified through the Docker Compose workflow.
 
----
+The following were validated:
 
-## 🐳 Docker Compose Configuration
+- The Flask application image built successfully.
+- Docker Compose started the Flask and Redis services.
+- Both containers were visible as running containers.
+- The Flask application was accessible through the configured host port.
+- Flask successfully communicated with Redis through the Compose network.
+- Redis was resolved using its Compose service name.
+- The visitor counter incremented across application requests.
+- Container logs were accessible through Docker Compose.
 
-<p align="center">
-    <img src="screenshots/02-docker-compose.png" width="900">
-</p>
+The running services can be verified with:
 
----
+```bash
+docker compose ps
+```
 
-## 📄 Dockerfile
+or:
 
-<p align="center">
-    <img src="screenshots/03-dockerfile.png" width="900">
-</p>
+```bash
+docker ps
+```
 
----
+Application logs can be inspected with:
 
-## 🚀 Running Application
+```bash
+docker compose logs
+```
 
-<p align="center">
-    <img src="screenshots/04-webpage.png" width="900">
-</p>
+## Troubleshooting
 
----
+### Flask Container Exited Immediately After Startup
 
-## 📦 Running Containers
+During the initial standalone container test, the Flask image built successfully and Docker returned a container ID when the container was started:
 
-<p align="center">
-    <img src="screenshots/05-docker-ps.png" width="900">
-</p>
+```bash
+docker run -d -p 5000:5000 --name flask-container flask-app:v1
+```
 
----
+However, the container did not appear in the list of running containers:
 
-## 🐳 Docker Images
+```bash
+docker ps
+```
 
-<p align="center">
-    <img src="screenshots/06-docker-images.png" width="900">
-</p>
+The issue was investigated by checking all containers, including those that had stopped:
 
----
+```bash
+docker ps -a
+```
 
-## 📜 Docker Compose Logs
+The container had exited shortly after startup. Its logs were then inspected using:
 
-<p align="center">
-    <img src="screenshots/07-compose-logs.png" width="900">
-</p>
+```bash
+docker logs flask-container
+```
 
----
+The logs showed the following Python error:
 
-## 👥 Visitor Counter
+```text
+ModuleNotFoundError: No module named 'flask'
+```
 
-<p align="center">
-    <img src="screenshots/08-visitor-counter.png" width="900">
-</p>
+The root cause was an empty `requirements.txt` file.
 
----
+During the Docker image build, the following instruction had completed successfully:
 
-# 🎯 Skills Demonstrated
+```dockerfile
+RUN pip install --no-cache-dir -r requirements.txt
+```
 
-- Docker Fundamentals
-- Docker Images
-- Docker Containers
-- Dockerfile
-- Docker Compose
-- Multi-Container Applications
-- Container Networking
-- Port Mapping
-- Redis Integration
-- Python Flask
-- Container Lifecycle Management
-- Git Version Control
+However, because no dependencies were listed in `requirements.txt`, no Python packages were installed. When the container attempted to start the application, Python could not import Flask and the application process exited.
 
----
+The required Flask dependency was added to `requirements.txt`:
 
-# 📚 Key Docker Concepts Learned
+```text
+Flask==3.1.2
+```
 
-- Docker Images
-- Docker Containers
-- Dockerfile
-- Docker Compose
-- Build Process
-- Container Networking
-- Service Discovery
-- Port Mapping
-- Redis Integration
-- Multi-Container Architecture
-- Detached Mode
-- Container Logs
-- Container Lifecycle
+The Docker image was then rebuilt:
 
----
+```bash
+docker build --no-cache -t flask-app:v1 ./app
+```
 
-# 🚀 Future Improvements
+The failed container was removed:
 
-- Docker Volumes
-- Environment Variables
-- Health Checks
-- Nginx Reverse Proxy
-- MySQL Integration
-- Multi-stage Docker Builds
-- Docker Hub Image Publishing
-- Kubernetes Deployment
+```bash
+docker rm flask-container
+```
 
----
+A new container was started from the rebuilt image:
 
-# 📝 Resume Highlights
+```bash
+docker run -d -p 5000:5000 \
+  --name flask-container \
+  flask-app:v1
+```
 
-### Docker Multi-Container Application using Docker Compose
+The running container was verified with:
 
-- Developed a multi-container application using Docker Compose with Flask and Redis.
-- Containerized a Python Flask web application using Docker.
-- Implemented service-to-service communication through Docker Compose networking.
-- Integrated Redis to maintain a persistent visitor counter.
-- Demonstrated container orchestration, networking, and deployment using Docker Compose.
+```bash
+docker ps
+```
 
----
+After the dependency was included in the rebuilt image, the Flask application started successfully.
 
-# 👨‍💻 Author
+This troubleshooting demonstrated that a successful Docker image build does not guarantee that the application process inside the container will run successfully. Checking exited containers with `docker ps -a` and inspecting application output with `docker logs` helped identify the missing runtime dependency.
+
+## Selected Project Evidence
+
+The following screenshots highlight the main application and containerization results.
+
+### Docker Compose Configuration
+
+![Docker Compose](screenshots/02-docker-compose.png)
+
+Shows the Compose configuration used to define the Flask and Redis services.
+
+### Running Containers
+
+![Running Containers](screenshots/05-docker-ps.png)
+
+Shows the Flask and Redis containers running as separate services.
+
+### Docker Compose Logs
+
+![Docker Compose Logs](screenshots/07-compose-logs.png)
+
+Shows application and container output from the Compose environment.
+
+### Running Application
+
+![Running Application](screenshots/04-webpage.png)
+
+Shows the Flask application running through the containerized environment.
+
+### Redis-Backed Visitor Counter
+
+![Visitor Counter](screenshots/08-visitor-counter.png)
+
+Shows the application visitor counter backed by the Redis service.
+
+Additional screenshots, including the project structure, Dockerfile, and Docker images, are retained in the `screenshots/` directory as supporting project evidence without displaying every screenshot individually in the README.
+
+## Relationship to the Kubernetes Project
+
+This Docker Compose project focuses on understanding the fundamentals of containerizing and connecting multiple application services.
+
+The same Flask and Redis application was later used in a separate Kubernetes project to explore how a containerized multi-service application can be managed through a container orchestration platform.
+
+The progression between the projects is:
+
+```text
+Docker Compose
+      |
+      | Containerize and connect Flask + Redis
+      v
+Kubernetes
+      |
+      | Deploy and manage the same application
+      v
+Deployments, Services, Configuration,
+Storage, Health Checks, Scaling and Helm
+```
+
+This project therefore focuses specifically on Docker containerization and Compose-based multi-container application management, while the separate Kubernetes project focuses on orchestration and application lifecycle management at the cluster level.
+
+## Limitations and Next Steps
+
+The project intentionally focuses on Docker and Docker Compose fundamentals rather than production deployment.
+
+Current limitations and relevant next steps include:
+
+- **Redis persistence:** The Redis service currently stores data within the container filesystem. A Docker volume could be added if the visitor count needs to survive Redis container removal and recreation.
+
+- **Application configuration:** The Redis hostname and port are currently defined directly in the Flask application. These connection settings could be externalized through environment variables to make the application configuration independent of the container environment.
+
+- **Health checks:** Docker Compose health checks could be added to provide explicit service health status and improve startup coordination between Flask and Redis.
+
+- **Production application server:** The Flask development server is suitable for the scope of this local learning project but should be replaced with a production WSGI server such as Gunicorn for a production deployment.
+
+- **Image optimization:** The Flask application image could be further optimized through image-layer improvements or multi-stage builds where appropriate.
+
+The next major evolution of this application — deployment through Kubernetes — is implemented separately so that this repository remains focused on Docker and Docker Compose concepts.
+
+## Author
 
 **Sathya Moorthy S**
 
----
-
-⭐ If you found this project useful, feel free to star the repository.
+DevOps & Cloud
